@@ -30,11 +30,12 @@ Hovering a project shows a vintage-photo preview next to the sign (screenshots i
 
 | # | Project | Description | Link |
 |---|---|---|---|
-| I | **SUNGA** | Website for SUNGA, a digital & IT partner: custom web apps, mobile apps and business tools | [sunga.be](https://sunga.be/fr) |
-| II | **Kulabox** | Booking platform for African culinary experiences (search by craving, city and date; host pages) | [staging.kulabox.eu](https://staging.kulabox.eu/fr/experiences) |
-| III | **KRAFT** | Team project: creative workshops (linocut printing…) in coffee bars; concept, problem, audience and website | [kraft-neon.vercel.app](https://kraft-neon.vercel.app/) |
-| IV | **Control the Universe** | Interactive spatial audio installation made to be presented to **[aifoon vzw](https://aifoon.org/)** (Ghent): visitors use their smartphone as a cosmic compass to steer 6 planetary sounds orbiting around them on **16 speakers**. Built in **Max/MSP** with **IRCAM Spat5** and **ZigSim** | **video + photo gallery inside the portfolio** |
-| V | **Wutai · FF VII** | The village of Wutai (Final Fantasy VII) rebuilt in **Blender**, then explorable in a **React Three Fiber** app: clickable buildings, camera moves with **GSAP**, **Rapier** physics, and Yuffie's hidden Materia as an easter egg | **3D viewer inside the portfolio** |
+| I | **SPACE** | Interactive 3D space experience for planetariums and observatories: planets at their real positions (astronomy-engine), tonight's sky above the visitor's city, a retro rocket and the ISS modelled in **Blender** (Draco GLB), a *real journey* mode showing the Sun's motion through the galaxy, FR/NL/EN. **Three.js**, Vite, Cloudflare Pages | [space-demo-eeh.pages.dev](https://space-demo-eeh.pages.dev/) |
+| II | **SUNGA** | Website for SUNGA, a digital & IT partner: custom web apps, mobile apps and business tools | [sunga.be](https://sunga.be/fr) |
+| III | **Kulabox** | Booking platform for African culinary experiences (search by craving, city and date; host pages) | [staging.kulabox.eu](https://staging.kulabox.eu/fr/experiences) |
+| IV | **KRAFT** | Team project: creative workshops (linocut printing…) in coffee bars; concept, problem, audience and website | [kraft-neon.vercel.app](https://kraft-neon.vercel.app/) |
+| V | **Control the Universe** | Interactive spatial audio installation made to be presented to **[aifoon vzw](https://aifoon.org/)** (Ghent): visitors use their smartphone as a cosmic compass to steer 6 planetary sounds orbiting around them on **16 speakers**. Built in **Max/MSP** with **IRCAM Spat5** and **ZigSim** | **video + photo gallery inside the portfolio** |
+| VI | **Wutai · FF VII** | The village of Wutai (Final Fantasy VII) rebuilt in **Blender**, then explorable in a **React Three Fiber** app: clickable buildings, camera moves with **GSAP**, **Rapier** physics, and Yuffie's hidden Materia as an easter egg | **3D viewer inside the portfolio** |
 
 ### Control the Universe in detail
 - **Context**: made to be presented to [aifoon vzw](https://aifoon.org/), a Ghent arts organisation that broadens and questions listening through workshops, installations and performances.
