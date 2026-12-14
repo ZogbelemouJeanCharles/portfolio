@@ -108,13 +108,40 @@ The idea: use AI as a production tool, in service of an art direction defined up
 
 ---
 
+## The street: modelled in Blender
+
+The whole set (the street, its 27 buildings, street furniture and the hanging sign) is modelled in **Blender 5.3**, driven by Python through the Blender MCP connector, then exported to the web.
+
+<p align="center">
+  <img src="docs/blender/street-overview.jpg" alt="Blender render of the street: brick and pastel façades, striped awnings, bunting, lampposts and the hanging sign" width="720">
+  <br><em>Blender render of the street. The sign's face is left blank on purpose: the site draws the interactive menu on it.</em>
+</p>
+
+**Process**
+1. **Prototype**: the hanging sign (moulded wooden frame, brass studs, chains, wrought-iron bracket with scrolls) and one brick building with recessed windows, a shopfront, a wrought-iron balcony and a dentil cornice. Both match the exact size and position of the sign in the site.
+2. **Façade generator**: a Python builder saved inside the `.blend` file produces buildings in 4 styles (brick, pastel plaster, ashlar stone, shop with striped awning) with variations: shutters, arched windows with keystones, corner quoins, gilded shop names (BAKERY, CHEMIST, TOBACCONIST…). Walls are built *around* the openings instead of using boolean cuts, which is lighter and more reliable.
+3. **Street furniture**: cast-iron lampposts with glowing lanterns (placed so they never clash with the shop awnings), bunting, original star-spangled flags, a "Grand Fair 1912" banner and the end-of-street balustrade.
+4. **Web preparation**: procedural Blender materials don't export, so brick and cobblestone were turned into tileable image textures with world-scale UVs. Buildings are joined into one mesh each, and distant ones are simplified.
+5. **Export**: a single Draco-compressed GLB, **1.5 MB for ~150,000 triangles**. Lighting stays real-time in the site (sun rays, bloom, warm grading, shadows).
+6. **Integration**: the site loads `assets/street.glb`. The sign's wooden body joins the group that swings and flips, while its two faces stay drawn by code, so the menu remains fully interactive.
+
+<p align="center">
+  <img src="docs/blender/street-shops.jpg" alt="Close-up of the shopfronts with striped awnings and lampposts" width="360">
+  <img src="docs/blender/prototype-facade.jpg" alt="The first prototype building with the hanging sign" width="360">
+  <br><em>Shopfronts and lampposts; the first prototype building.</em>
+</p>
+
+> Source file: [`blender/columbia_street.blend`](blender/columbia_street.blend) (textures in `blender/textures/`). The façades are original designs inspired by the game's atmosphere, not copies of its assets.
+
+---
+
 ## Tools and technologies
 
 | Area | Tool |
 |---|---|
 | 3D rendering | [Three.js](https://threejs.org/) r160 (WebGL), loaded from a CDN, no build step |
 | Post-processing | Sun rays (custom shader), UnrealBloom, warm colour grading (custom shader) |
-| Environment | Generated in code: façades, signs and textures drawn with Canvas 2D |
+| Environment | Modelled in [Blender](https://www.blender.org/) 5.3 via the Blender MCP connector, exported as a Draco-compressed GLB |
 | Sound | Web Audio API (synthesised ambience and effects, no audio files) |
 | Video optimisation | ffmpeg |
 | Character concept | Gemini |
@@ -134,9 +161,12 @@ assets/photo.jpg            portrait for the About me page
 assets/projects/            project previews (screenshots)
 assets/wutai.glb            optimised Wutai model for the 3D viewer
 assets/ctu/                 Control the Universe video, poster and photos
+assets/street.glb           the street and sign, exported from Blender
+blender/                    Blender source file and textures
 docs/
   references/               game screenshots used as reference
   elizabeth/                2D concept of the character
+  blender/                  Blender renders of the street
 ```
 
 ---
