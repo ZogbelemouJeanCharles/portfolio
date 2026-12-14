@@ -269,137 +269,31 @@ const fill=new THREE.DirectionalLight('#ffb878',.9);fill.position.set(6,5,14);sc
    LA RUE
    ===================================================================== */
 const WALL_L=-3.8, WALL_R=4.4;
-const PALETTE=['#d9b48a','#c98f6a','#e2c49a','#a8574a','#cdb08a','#b9876a','#9a9a76','#e8d2a8','#c7a07a'];
-const SHOPS=['GROCERIES','DELICATESSEN','BARBER SHOP','FINK MFG. CO.','LUTECE & CIE','HOTEL COLUMBIA','POST OFFICE','THEATRE','PHARMACY','BOOKS','RAFFLE & FAIR','SODA FOUNTAIN'];
-const SHOP_COL=['#2f4a3a','#6b1f1a','#24344f','#4a2a16'];
-
-function glass(x,X,Y,W,H,arch){
-  x.save();x.beginPath();
-  if(arch){x.moveTo(X,Y+H);x.lineTo(X,Y+W/2);x.arc(X+W/2,Y+W/2,W/2,Math.PI,0);x.lineTo(X+W,Y+H);x.closePath()}else x.rect(X,Y,W,H);
-  x.fillStyle='#ead9b8';x.fill();x.clip();
-  const g=x.createLinearGradient(X,Y,X+W,Y+H);g.addColorStop(0,'#c7a27a');g.addColorStop(.4,'#4a3a33');g.addColorStop(1,'#20180f');
-  x.fillStyle=g;x.fillRect(X+6,Y+6,W-12,H-12);
-  x.fillStyle='rgba(255,220,160,.22)';x.beginPath();x.moveTo(X+W*.1,Y+H);x.lineTo(X+W*.5,Y);x.lineTo(X+W*.72,Y);x.lineTo(X+W*.32,Y+H);x.fill();
-  x.strokeStyle='#ead9b8';x.lineWidth=4;x.beginPath();x.moveTo(X+W/2,Y);x.lineTo(X+W/2,Y+H);x.moveTo(X,Y+H*.55);x.lineTo(X+W,Y+H*.55);x.stroke();
-  x.restore();
-}
-function facadeTexture(w,h,base,shop,shopCol,brick){
-  const ppu=72,cw=Math.round(w*ppu),ch=Math.round(h*ppu),c=mk(cw,ch),x=c.getContext('2d');
-  x.fillStyle=base;x.fillRect(0,0,cw,ch);
-  if(brick){for(let y=0,r=0;y<ch;y+=11,r++)for(let xx=-(r%2)*14;xx<cw;xx+=28){x.fillStyle=`rgba(${R()<.5?'120,50,30':'255,230,190'},${rr(.03,.12)})`;x.fillRect(xx+1,y+1,26,9)}}
-  else{x.strokeStyle='rgba(60,30,10,.06)';for(let y=0;y<ch;y+=36){x.beginPath();x.moveTo(0,y);x.lineTo(cw,y);x.stroke()}}
-  let g=x.createLinearGradient(0,0,0,ch);g.addColorStop(0,'rgba(255,235,200,.15)');g.addColorStop(1,'rgba(40,15,0,.25)');x.fillStyle=g;x.fillRect(0,0,cw,ch);
-  const gf=3.3*ppu,gy=ch-gf;
-  x.fillStyle=shade(base,-.35);x.fillRect(0,gy,cw,gf);
-  x.fillStyle=shopCol;x.fillRect(.3*ppu,gy+.18*ppu,cw-.6*ppu,.62*ppu);
-  x.strokeStyle='#d4aa5c';x.lineWidth=3;x.strokeRect(.3*ppu+4,gy+.18*ppu+4,cw-.6*ppu-8,.62*ppu-8);
-  x.save();x.font=`500 ${.44*ppu}px Oswald`;x.fillStyle='#e8c47a';x.textAlign='center';x.textBaseline='middle';if('letterSpacing' in x)x.letterSpacing='3px';
-  x.fillText(shop,cw/2,gy+.5*ppu);x.restore();
-  glass(x,.45*ppu,gy+1.0*ppu,cw*.58,gf-1.15*ppu,false);
-  x.fillStyle='#2a1a10';x.fillRect(cw*.72,gy+1.0*ppu,cw*.16,gf-1.0*ppu);
-  x.fillStyle=shade(base,-.45);x.fillRect(0,0,cw,.55*ppu);
-  x.fillStyle=shade(base,.2);for(let i=6;i<cw;i+=18)x.fillRect(i,.55*ppu,9,12);
-  x.fillStyle=shade(base,-.2);x.fillRect(0,.55*ppu+12,cw,7);
-  const floors=Math.max(1,Math.floor((h-3.3-.7)/2.6)),n=Math.max(2,Math.floor(w/1.7)),sp=cw/n;
-  for(let f=0;f<floors;f++){const top=gy-(f+1)*2.6*ppu;
-    x.fillStyle=shade(base,.28);x.fillRect(0,gy-f*2.6*ppu-9,cw,9);
-    for(let i=0;i<n;i++){const wx=sp*(i+.5)-.42*ppu;
-      x.fillStyle=shade(base,.3);x.fillRect(wx-10,top+.3*ppu,.84*ppu+20,14);
-      glass(x,wx,top+.45*ppu,.84*ppu,1.6*ppu,f%2===0);
-      x.fillStyle=shade(base,-.3);x.fillRect(wx-8,top+2.05*ppu,.84*ppu+16,10);}}
-  return tex(c);
-}
-function awningTexture(col){const c=mk(256,128),x=c.getContext('2d');
-  for(let i=0;i<8;i++){x.fillStyle=i%2?'#efe3c4':col;x.fillRect(i*32,0,32,128)}
-  x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,104,256,24);return tex(c)}
+const PALETTE=['#d9b48a','#c98f6a','#e2c49a','#a8574a','#cdb08a','#b9876a','#9a9a76','#e8d2a8','#c7a07a']; // couleurs des îles flottantes
 const stoneMat=new THREE.MeshStandardMaterial({color:'#e6d3ae',roughness:.85});
-function building(side,z0,w,h,i){
-  const d=6,base=PALETTE[i%PALETTE.length];
-  const face=new THREE.MeshStandardMaterial({map:facadeTexture(w,h,base,SHOPS[i%SHOPS.length],SHOP_COL[i%SHOP_COL.length],i%3===0),roughness:.85});
-  const plain=new THREE.MeshStandardMaterial({color:shade(base,-.15),roughness:.95});
-  const m=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),side<0?[face,plain,plain,plain,plain,plain]:[plain,face,plain,plain,plain,plain]);
-  const wx=side<0?WALL_L-d/2:WALL_R+d/2;
-  m.position.set(wx,h/2,z0-w/2);m.castShadow=m.receiveShadow=true;scene.add(m);
-  const cor=new THREE.Mesh(new THREE.BoxGeometry(d+.8,.4,w+.1),new THREE.MeshStandardMaterial({color:shade(base,-.4),roughness:.8}));
-  cor.position.set(wx,h+.1,z0-w/2);cor.castShadow=true;scene.add(cor);
-  if(i%3!==1){const aw=new THREE.Mesh(new THREE.PlaneGeometry(w*.62,1.3),new THREE.MeshStandardMaterial({map:awningTexture(['#a8322a','#2f5a44','#2e4a78'][i%3]),side:THREE.DoubleSide,roughness:.9}));
-    aw.position.set((side<0?WALL_L:WALL_R)-side*.55,3.1,z0-w*.36);aw.rotation.y=side<0?Math.PI/2:-Math.PI/2;aw.rotateX(-1.0);aw.castShadow=true;scene.add(aw)}
-}
-for(const side of [-1,1]){let z=26,i=side<0?0:5;while(z>-80){const w=rr(5,8.5),h=rr(9,16);building(side,z,w,h,i++);z-=w+.02}}
-
-// sol pavé chaud
-{
-  const c=mk(512,512),x=c.getContext('2d');x.fillStyle='#6e3f28';x.fillRect(0,0,512,512);
-  for(let y=0;y<512;y+=32)for(let xx=-(y/32%2)*24;xx<512;xx+=48){x.fillStyle=`hsl(${rr(14,28)},${rr(30,45)}%,${rr(38,52)}%)`;x.beginPath();x.roundRect(xx+3,y+3,42,26,9);x.fill()}
-  const t=tex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,48);
-  const g=new THREE.Mesh(new THREE.PlaneGeometry(WALL_R-WALL_L,120),new THREE.MeshStandardMaterial({map:t,roughness:.75,metalness:.05}));
-  g.rotation.x=-Math.PI/2;g.position.set((WALL_L+WALL_R)/2,0,-23);g.receiveShadow=true;scene.add(g);
-  for(const [x0,x1] of [[WALL_L,WALL_L+1.3],[WALL_R-1.3,WALL_R]]){const s=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.18,100),stoneMat);s.position.set((x0+x1)/2,.09,-33);s.receiveShadow=true;scene.add(s)}
-}
-// balustrade (bout de la rue + premier plan de l'écran titre)
-const balGeo=new THREE.LatheGeometry([[0,0],[.075,0],[.075,.07],[.05,.11],[.095,.33],[.05,.55],[.04,.62],[.075,.66],[.075,.72],[0,.72]].map(([a,b])=>new THREE.Vector2(a,b)),14);
-function balustrade(z,x0,x1){
-  const n=Math.floor((x1-x0)/.3),im=new THREE.InstancedMesh(balGeo,stoneMat,n),m=new THREE.Matrix4();
-  for(let i=0;i<n;i++){m.makeTranslation(x0+.15+i*.3,.12,z);im.setMatrixAt(i,m)}im.castShadow=im.receiveShadow=true;scene.add(im);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.13,.34),stoneMat);top.position.set((x0+x1)/2,.9,z);top.castShadow=top.receiveShadow=true;
-  const bot=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.12,.3),stoneMat);bot.position.set((x0+x1)/2,.06,z);scene.add(top,bot);
-  for(let x=x0;x<=x1+.01;x+=(x1-x0)/3){const p=new THREE.Mesh(new THREE.BoxGeometry(.3,1.08,.36),stoneMat);p.position.set(Math.min(x,x1-.15)+(x===x0?.15:0),.54,z);p.castShadow=true;scene.add(p);
-    const cap=new THREE.Mesh(new THREE.BoxGeometry(.38,.08,.44),stoneMat);cap.position.set(p.position.x,1.12,z);scene.add(cap)}
-}
-balustrade(-80,WALL_L,WALL_R);
-
-// lampadaires
 const ironMat=new THREE.MeshStandardMaterial({color:'#1c1814',metalness:.7,roughness:.45});
-const glowMat=new THREE.MeshStandardMaterial({color:'#ffe2a8',emissive:'#ffc66b',emissiveIntensity:1.6});
-for(let z=-8;z>-72;z-=13)for(const x of [WALL_L+.9,WALL_R-.9]){
-  const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,4,8),ironMat);p.position.set(x,2,z);p.castShadow=true;scene.add(p);
-  const l=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),glowMat);l.position.set(x,4.15,z);scene.add(l)}
-
-// guirlandes de fanions (délavés par le soleil)
-const flagGeo=new THREE.BufferGeometry();
-flagGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.2,0,0,.2,0,0,0,-.5,0],3));flagGeo.computeVertexNormals();
-const FLAG_COLS=['#c24a36','#f1e2c0','#e9c9a0','#c7604a','#f4e6c8'];
-const flagLines=[];
-for(const [z,y,sag] of [[-2,7.4,1.5],[-9,8,1.6],[-18,8.4,1.7],[-30,8.8,1.7],[-44,9,1.8]]){
-  const n=22,inst=new THREE.InstancedMesh(flagGeo,new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.9,emissive:'#ffb060',emissiveIntensity:.15}),n),pts=[];
-  for(let i=0;i<n;i++){const t=(i+.5)/n;pts.push(V(WALL_L+(WALL_R-WALL_L)*t,y-sag*4*t*(1-t),z));inst.setColorAt(i,new THREE.Color(FLAG_COLS[i%5]))}
-  const cord=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(WALL_L,y,z),...pts,V(WALL_R,y,z)]),60,.012,4),ironMat);
-  scene.add(cord,inst);inst.castShadow=true;flagLines.push({inst,pts,ph:R()*6});
+// La rue (immeubles, sol, lampadaires, fanions, drapeaux, bannière, balustrade) et l'enseigne
+// sont modélisées dans Blender (blender/columbia_street.blend) puis exportées en GLB compressé.
+// Les faces de l'enseigne restent dessinées par le code (menu interactif).
+{
+  const l=new GLTFLoader(),d=new DRACOLoader();
+  d.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');l.setDRACOLoader(d);
+  l.load('assets/street.glb',g=>{
+    g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+      const ms=Array.isArray(o.material)?o.material:[o.material];
+      ms.forEach(m=>{if(m.map)m.map.anisotropy=8;if(m.name&&/^(Flag_|Awning|Banner)/.test(m.name))m.side=THREE.DoubleSide})}});
+    // l'enseigne : le corps Blender rejoint le groupe qui pivote ; ses faces sont remplacées par celles du code
+    const piv=g.scene.getObjectByName('SignPivot');
+    if(piv){
+      ['SignFace','SignBack'].forEach(n=>{const f=piv.getObjectByName(n);if(f)f.parent.remove(f)});
+      [...piv.children].forEach(k=>{piv.remove(k);hang.add(k)});
+      piv.parent.remove(piv);
+    }
+    scene.add(g.scene);
+  },undefined,e=>console.warn('street.glb',e));
 }
-const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=V(1,1,1);
-function updateFlags(t){for(const L of flagLines){L.pts.forEach((p,i)=>{_e.set(Math.sin(t*1.5+i*.5+L.ph)*.32,0,0);_q.setFromEuler(_e);_m.compose(p,_q,_s);L.inst.setMatrixAt(i,_m)});L.inst.instanceMatrix.needsUpdate=true}}
-
-// drapeaux étoilés suspendus aux façades
-const starFlagTex=(()=>{const c=mk(256,420),x=c.getContext('2d');
-  for(let i=0;i<7;i++){x.fillStyle=i%2?'#efe1bd':'#b3302a';x.fillRect(i*256/7,0,256/7+1,420)}
-  x.fillStyle='#24345a';x.beginPath();x.arc(128,110,72,0,Math.PI*2);x.fill();
-  x.fillStyle='#efe1bd';x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?20:48;x.lineTo(128+Math.cos(a)*r,110+Math.sin(a)*r)}x.fill();
-  const g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'rgba(0,0,0,.18)');g.addColorStop(.5,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.22)');x.fillStyle=g;x.fillRect(0,0,256,420);
-  return tex(c)})();
+function updateFlags(){} // fanions désormais statiques (modélisés dans Blender)
 const starFlags=[];
-for(const [z,y] of [[-5.5,4.6],[-8.6,4.3],[-23,5]]){
-  const g=new THREE.Group();g.position.set(WALL_R,y,z);
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.4,6),ironMat);pole.rotation.z=-1.0;pole.position.set(-1,.55,0);g.add(pole);
-  const geo=new THREE.PlaneGeometry(1.1,1.9,6,10);geo.translate(0,-.95,0);
-  const f=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:starFlagTex,side:THREE.DoubleSide,roughness:.9}));
-  f.position.set(-1.65,1.1,0);f.rotation.y=Math.PI/2;f.castShadow=true;g.add(f);scene.add(g);starFlags.push(f);
-}
-
-// bannière "Columbia Raffle and Fair 1912"
-function raffleTexture(){
-  const c=mk(512,640),x=c.getContext('2d');x.fillStyle='#f2e6cc';x.fillRect(0,0,512,640);
-  const g=x.createRadialGradient(256,320,100,256,320,420);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(120,70,20,.3)');x.fillStyle=g;x.fillRect(0,0,512,640);
-  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#a8261d';
-  const line=(t,y,s,f='"Alfa Slab One"')=>{x.save();x.font=`${s}px ${f}`;x.translate(256,y);x.scale(.8,1);x.fillText(t,0,0);x.restore()};
-  line('COLUMBIA',120,96);line('RAFFLE',250,90);line('AND',340,40,'"Old Standard TT"');line('FAIR',420,92);line('1912',540,80);
-  for(const s of [1,-1]){x.save();x.translate(s>0?40:472,330);x.scale(s,1);for(let i=0;i<6;i++){x.fillStyle=i%2?'#efe1bd':'#a8261d';x.beginPath();x.moveTo(0,-120+i*40);x.quadraticCurveTo(50,-100+i*40,10,-80+i*40);x.lineTo(0,-80+i*40);x.fill()}x.restore()}
-  x.strokeStyle='#a8261d';x.lineWidth=5;x.strokeRect(16,16,480,608);return tex(c);
-}
-const raffleMat=new THREE.MeshStandardMaterial({map:raffleTexture(),side:THREE.DoubleSide,roughness:.95});
-for(const [z,y,s] of [[-6.6,7.4,1],[5.2,6.4,1.25]]){const geo=new THREE.PlaneGeometry(2.4*s,3*s,8,8);
-  const p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*2.4)*.06);geo.computeVertexNormals();
-  const b=new THREE.Mesh(geo,raffleMat);b.position.set(WALL_R-.08,y,z);b.rotation.y=-Math.PI/2;b.castShadow=true;scene.add(b)}
-
 
 // lierre sur le mur de gauche, autour de l'enseigne
 const leafTex=(()=>{const c=mk(128,128),x=c.getContext('2d');x.translate(64,70);
@@ -444,31 +338,12 @@ const SX=-1.45, SY=2.25, BW=2, BH=2.9;
 const CW=1024, CH=Math.round(1024*BH/BW);
 const hang=new THREE.Group();hang.rotation.order='YXZ';hang.position.set(SX,SY+BH/2+.42,0);scene.add(hang);
 const signG=new THREE.Group();signG.position.y=-(BH/2+.42);hang.add(signG);
-const woodMat=new THREE.MeshStandardMaterial({color:'#3b2414',roughness:.6,metalness:.15});
-{
-  const body=new THREE.Mesh(new THREE.BoxGeometry(BW+.08,BH+.08,.07),woodMat);body.castShadow=body.receiveShadow=true;signG.add(body);
-  for(const s of [1,-1]){const lip=[[0,BH/2+.04,BW+.12,.06],[0,-BH/2-.04,BW+.12,.06],[BW/2+.04,0,.06,BH+.12],[-BW/2-.04,0,.06,BH+.12]];
-    for(const [x,y,w,h] of lip){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.11),woodMat);b.position.set(x,y,0);b.castShadow=true;signG.add(b)}}
-}
 function faceTexture(){const c=mk(CW,CH);const t=tex(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return {c,x:c.getContext('2d'),t}}
 const FRONT=faceTexture(),BACK=faceTexture();
 function faceMesh(F,back){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshStandardMaterial({map:F.t,roughness:.85,emissive:'#fff1d6',emissiveMap:F.t,emissiveIntensity:.1}));
   m.position.z=back?-.04:.04;if(back)m.rotation.y=Math.PI;m.receiveShadow=true;signG.add(m);return m}
 const frontMesh=faceMesh(FRONT,false),backMesh=faceMesh(BACK,true);
-// fixation : crochet + deux tiges courtes
-function chain(a,b){const len=a.distanceTo(b),n=Math.round(len/.07),dir=b.clone().sub(a).normalize(),q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),dir);
-  const geo=new THREE.TorusGeometry(.028,.008,6,12);geo.scale(1,1.5,1);
-  for(let i=0;i<n;i++){const l=new THREE.Mesh(geo,ironMat);l.position.lerpVectors(a,b,(i+.5)/n);l.quaternion.copy(q);if(i%2)l.rotateY(Math.PI/2);l.castShadow=true;hang.add(l)}}
-chain(V(0,0,0),V(-.75,-.4,0));chain(V(0,0,0),V(.75,-.4,0));
-{
-  const by=hang.position.y+.1,len=hang.position.x+.4-WALL_L;
-  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,len,10),ironMat);bar.rotation.z=Math.PI/2;bar.position.set(WALL_L+len/2,by,0);bar.castShadow=true;scene.add(bar);
-  const a=V(WALL_L,by-1.2,0),b=V(WALL_L+1.3,by,0);
-  const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,a.distanceTo(b),8),ironMat);st.position.lerpVectors(a,b,.5);st.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());scene.add(st);
-  for(const [x,y,r] of [[WALL_L+.5,by-.33,.26],[WALL_L+1.05,by-.15,.14]]){const s=new THREE.Mesh(new THREE.TorusGeometry(r,.018,6,32,Math.PI*1.5),ironMat);s.position.set(x,y,0);scene.add(s)}
-}
-
 /* =====================================================================
    DESSIN DE L'ENSEIGNE (canvas → texture)
    ===================================================================== */
